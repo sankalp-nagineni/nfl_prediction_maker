@@ -1,73 +1,41 @@
-# 🏈 NFL Game Predictor
+# NFL Game Predictor
 
-A simple machine learning project that predicts NFL game winners. Built this to learn how ML actually works with real sports data.
+**My first machine learning project, and the one that taught me what data leakage is.**
 
-## What it does
+![Accuracy with and without the leak, compared with picking the home team](assets/leakage.png)
 
-Feed it two teams, and it tells you who's probably going to win. That's it. No fancy stuff.
+Give it two teams and it estimates each one's chance of winning, using logistic regression on 2025 scores.
 
-```
-🏈 SF @ KC
-   KC: 62% chance to win
-   SF: 38% chance to win
-   🏆 Predicted Winner: KC
-```
+## Results
+
+| Method | Test accuracy |
+|---|---|
+| First version: team averages from all games | 71% |
+| Fixed version: team averages from training games only | **61%** |
+| Always pick the home team | 53% |
+
+These are averages over 200 random splits of 285 games. The script uses one split of 57 games, where the fixed version gets 59.6% and always picking the home team gets 56.1%.
+
+**What went wrong:** the first version calculated each team's average score from the whole season, including the games it was later tested on, so the model got a peek at the answers. The script now splits the games first. `evaluation/check_leakage.py` reproduces the comparison.
 
 ## How it works
 
-1. Looks at 2025 season game data
-2. Calculates each team's average points scored, points allowed, and home win rate
-3. Uses logistic regression (basically fancy pattern matching) to learn what predicts wins
-4. Spits out win probabilities for any matchup
+For each game the model sees five numbers: the home team's points scored, points allowed and win rate at home, and the away team's points scored and allowed on the road.
 
-## The features it uses
+## Limitations
 
-- How many points the home team usually scores at home
-- How many points they usually give up
-- Same stats for the away team
-- The home team's win rate at home
+- Random splits mix early and late games. A better test would only predict future weeks.
+- It ignores injuries, quarterbacks and rest days.
+- One season is a small sample.
 
-Simple stuff, but it works surprisingly well.
-
-## Try it yourself
+## Run it
 
 ```bash
-# Make sure you have pandas and scikit-learn
+git clone https://github.com/sankalp-nagineni/nfl_prediction_maker.git
+cd nfl_prediction_maker
 pip install pandas scikit-learn
-
-# Run it
 python simple_nfl_predictor.py
+python evaluation/check_leakage.py
 ```
 
-Then add your own predictions at the bottom:
-
-```python
-predict_winner('KC', 'SF')    # Super Bowl rematch anyone?
-predict_winner('BUF', 'MIA')  # AFC East rivalry
-```
-
-## Team codes
-
-Use these 3-letter codes:
-
-```
-ARI ATL BAL BUF CAR CHI CIN CLE 
-DAL DEN DET GB  HOU IND JAX KC
-LA  LAC LV  MIA MIN NE  NO  NYG 
-NYJ PHI PIT SEA SF  TB  TEN WAS
-```
-
-## Current accuracy
-
-Around **60-65%** on test data. Not bad for a simple model! Vegas uses way more features and still doesn't hit 100%, so I'll take it.
-
-## What I learned
-
-- Machine learning isn't magic, it's just math finding patterns
-- Home field advantage is real (the model picks it up)
-- More data = better predictions
-- Sometimes simple models are good enough
-
----
-
-*Built while learning ML. Feel free to fork and improve it!*
+To try another matchup, add a line like `predict_winner('BUF', 'MIA')` to the end of the script. The home team goes first.
